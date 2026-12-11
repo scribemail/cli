@@ -82,6 +82,8 @@ export const TOOL_COMMAND_MAP: Readonly<Record<string, readonly string[]>> = {
   schedule_marketing_campaign: ["campaigns", "schedule"],
   pause_marketing_campaign: ["campaigns", "pause"],
   resume_marketing_campaign: ["campaigns", "resume"],
+  get_marketing_campaign_settings: ["campaigns", "settings"],
+  update_marketing_campaign_settings: ["campaigns", "update-settings"],
 
   // Analytics
   get_analytics_views: ["analytics", "views"],

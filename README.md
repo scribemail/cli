@@ -66,7 +66,7 @@ scribe docs search --query "dns setup"
 | `teammates`                           | `list` `create` `update` `delete` `sync`                                                                        |
 | `emails`                              | `list` `create` `update` `delete` `install`                                                                     |
 | `smart-fields` / `folders` / `assets` | `list` `create` `update` `delete`                                                                               |
-| `campaigns`                           | `list` `create` `update` `delete` `preview` `schedule` `pause` `resume`                                         |
+| `campaigns`                           | `list` `create` `update` `delete` `preview` `schedule` `pause` `resume` `settings` `update-settings`            |
 | `analytics`                           | `views` `clicks` `events` `events-summary`                                                                      |
 | `visitors`                            | `list` `get` `breakdown`                                                                                        |
 | `integrations`                        | `list` `entities`                                                                                               |
