@@ -1,0 +1,128 @@
+# Releases the CLI from Scribe OS, the way the libs' os-release.yml does (os/worker/src/releases).
+# The Releases page dispatches this workflow with the bump Gil picked and the version it showed. It does
+# what `pnpm release` (scripts/release.mjs) does on the laptop: verify, bump package.json, commit, tag
+# v<version>, push the branch, then the tag. It pushes as scribe-deploy-bot: an App's tag push starts
+# release.yml, which publishes to npm as before. GITHUB_TOKEN's wouldn't. `pnpm release` stays for the laptop.
+#
+# Needs: scribe-deploy-bot installed on this repo, and a bypass actor on `main` (both there).
+# Secrets: DEPLOY_BOT_PRIVATE_KEY (org) and the two of ci.yml (MCP_SERVER_CHECKOUT_TOKEN, NPM_READ_TOKEN).
+# Variable: DEPLOY_BOT_APP_ID (org).
+name: OS release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: patch, minor or major
+        required: true
+        type: choice
+        options: [patch, minor, major]
+      from:
+        description: the version the Releases page showed; another one on main stops the release
+        required: true
+        type: string
+
+concurrency:
+  group: os-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read # the push uses a scribe-deploy-bot token, not GITHUB_TOKEN
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: From main only
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Dispatch it on main, not $GITHUB_REF."
+          exit 1
+
+      # The CLI imports the tool core from ../mcp-server at build time: the two repos side by side, as in ci.yml.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: cli
+          ref: main
+          fetch-depth: 0
+          # Don't persist GITHUB_TOKEN: it would override the bot's token in the push URL.
+          persist-credentials: false
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: scribemail/mcp-server
+          path: mcp-server
+          token: ${{ secrets.MCP_SERVER_CHECKOUT_TOKEN }}
+          persist-credentials: false
+
+      - name: The version the page showed
+        working-directory: cli
+        env:
+          FROM: ${{ inputs.from }}
+        run: |
+          PKG="$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "$FROM" ]; then
+            echo "::error::package.json is $PKG on main, the Releases page showed $FROM: refresh it."
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          package_json_file: cli/package.json
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            cli/pnpm-lock.yaml
+            mcp-server/pnpm-lock.yaml
+
+      # mcp-server's private @scribe-sas/* deps need npm's read token (see ci.yml), dropped right after.
+      - name: Authenticate to npm (private @scribe-sas/* deps)
+        run: pnpm config set "//registry.npmjs.org/:_authToken" "$NPM_READ_TOKEN"
+        env:
+          NPM_READ_TOKEN: ${{ secrets.NPM_READ_TOKEN }}
+
+      - name: Install (mcp-server)
+        working-directory: mcp-server
+        run: pnpm install --frozen-lockfile
+
+      - name: Drop the npm read token
+        run: pnpm config delete "//registry.npmjs.org/:_authToken"
+
+      # What scripts/release.mjs verifies before tagging.
+      - name: Verify before tagging
+        working-directory: cli
+        run: pnpm install --frozen-lockfile && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e
+
+      - name: Bump and tag
+        id: bump
+        working-directory: cli
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          git config user.name "scribe-deploy-bot[bot]"
+          git config user.email "309727444+scribe-deploy-bot[bot]@users.noreply.github.com"
+          pnpm version "$BUMP" --message "release: v%s"
+          echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Mint scribe-deploy-bot token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ vars.DEPLOY_BOT_APP_ID }}
+          private-key: ${{ secrets.DEPLOY_BOT_PRIVATE_KEY }}
+
+      # The branch first, then the tag as its own push: a combined push can leave GitHub registering only
+      # the branch event, and release.yml never starts (scripts/release.mjs).
+      - name: Push the branch, then the tag
+        working-directory: cli
+        env:
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG: ${{ steps.bump.outputs.tag }}
+        run: |
+          remote="https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push "$remote" HEAD:main
+          git push "$remote" "refs/tags/${TAG}"
+          echo "Pushed ${TAG}: release.yml publishes it." >> "$GITHUB_STEP_SUMMARY"
