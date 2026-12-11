@@ -47,18 +47,17 @@ jobs:
 
       # The imported core depends on private @scribe-sas/* packages (the
       # onboarding builder in @scribe-sas/business), which npm serves only with
-      # a read token: the same NPM_READ_TOKEN as mcp-server's own CI. This repo
-      # is public, so the org secret (private repos only) doesn't reach it: it
-      # is a repo secret here. The token lives in this step alone, through an
-      # .npmrc in the mcp-server folder that names the variable, so nothing run
-      # in cli/ (the OIDC npm publish included) ever sees it.
-      - name: Install (mcp-server — the imported core resolves its own deps)
-        working-directory: mcp-server
-        run: |
-          echo '//registry.npmjs.org/:_authToken=${NPM_READ_TOKEN}' > .npmrc
-          pnpm install --frozen-lockfile
+      # a read token: NPM_READ_TOKEN, set the way mcp-server's own CI sets it.
+      # This repo is public, so the org secret (private repos only) doesn't
+      # reach it: it is a repo secret here.
+      - name: Authenticate to npm (private @scribe-sas/* deps)
+        run: pnpm config set "//registry.npmjs.org/:_authToken" "$NPM_READ_TOKEN"
         env:
           NPM_READ_TOKEN: ${{ secrets.NPM_READ_TOKEN }}
+
+      - name: Install (mcp-server — the imported core resolves its own deps)
+        working-directory: mcp-server
+        run: pnpm install --frozen-lockfile
 
       - name: Install (cli)
         working-directory: cli
