@@ -7,10 +7,16 @@
  * of this table.
  */
 
-/** MCP-only compatibility aliases for stale cached tool lists — no CLI command. */
+/**
+ * Tools with no CLI command:
+ * - MCP-only compatibility aliases for stale cached tool lists;
+ * - g2_review_offer, which asks the user for a review inside an assistant's
+ *   conversation and means nothing at a terminal.
+ */
 export const EXCLUDED_TOOLS: ReadonlySet<string> = new Set([
   "get_analytics_overview",
   "get_analytics_breakdown",
+  "g2_review_offer",
 ]);
 
 export const TOOL_COMMAND_MAP: Readonly<Record<string, readonly string[]>> = {
@@ -20,6 +26,7 @@ export const TOOL_COMMAND_MAP: Readonly<Record<string, readonly string[]>> = {
   update_signature: ["signatures", "update"],
   delete_signature: ["signatures", "delete"],
   duplicate_signature: ["signatures", "duplicate"],
+  create_first_signature: ["signatures", "create-first"],
   send_test_email: ["signatures", "test-email"],
   publish_signature: ["signatures", "publish"],
   install_signature: ["signatures", "install"],
@@ -82,6 +89,8 @@ export const TOOL_COMMAND_MAP: Readonly<Record<string, readonly string[]>> = {
   schedule_marketing_campaign: ["campaigns", "schedule"],
   pause_marketing_campaign: ["campaigns", "pause"],
   resume_marketing_campaign: ["campaigns", "resume"],
+  get_marketing_campaign_settings: ["campaigns", "settings"],
+  update_marketing_campaign_settings: ["campaigns", "update-settings"],
 
   // Analytics
   get_analytics_views: ["analytics", "views"],
@@ -100,6 +109,7 @@ export const TOOL_COMMAND_MAP: Readonly<Record<string, readonly string[]>> = {
 
   // Workspace / billing / schema / docs / feedback
   get_workspace: ["workspace"],
+  list_workspaces: ["workspaces"],
   list_financial_documents: ["billing", "documents"],
   get_content_schema: ["content-schema"],
   search_docs: ["docs", "search"],

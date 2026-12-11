@@ -43,9 +43,24 @@ jobs:
             mcp-server/pnpm-lock.yaml
           registry-url: https://registry.npmjs.org
 
+      # The imported core depends on private @scribe-sas/* packages (the
+      # onboarding builder in @scribe-sas/business), which npm serves only with
+      # a read token: NPM_READ_TOKEN, set the way mcp-server's own CI sets it.
+      # This repo is public, so the org secret (private repos only) doesn't
+      # reach it: it is a repo secret here.
+      # Taken out again right after the install, so the OIDC npm publish below
+      # never runs with it.
+      - name: Authenticate to npm (private @scribe-sas/* deps)
+        run: pnpm config set "//registry.npmjs.org/:_authToken" "$NPM_READ_TOKEN"
+        env:
+          NPM_READ_TOKEN: ${{ secrets.NPM_READ_TOKEN }}
+
       - name: Install (mcp-server)
         working-directory: mcp-server
         run: pnpm install --frozen-lockfile
+
+      - name: Drop the npm read token
+        run: pnpm config delete "//registry.npmjs.org/:_authToken"
 
       - name: Install (cli)
         working-directory: cli

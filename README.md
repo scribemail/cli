@@ -58,20 +58,20 @@ scribe docs search --query "dns setup"
 
 ## Commands
 
-| Group                                 | Commands                                                                                                        |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `signatures`                          | `list` `create` `update` `delete` `duplicate` `test-email` `publish` `install` `preview` `html` `installations` |
-| `signatures variants`                 | `list` `update` `publish` `delete`                                                                              |
-| `signatures recipients`               | `list` `add` `remove` `set-rules` `add-entities` `remove-entities`                                              |
-| `teammates`                           | `list` `create` `update` `delete` `sync`                                                                        |
-| `emails`                              | `list` `create` `update` `delete` `install`                                                                     |
-| `smart-fields` / `folders` / `assets` | `list` `create` `update` `delete`                                                                               |
-| `campaigns`                           | `list` `create` `update` `delete` `preview` `schedule` `pause` `resume`                                         |
-| `analytics`                           | `views` `clicks` `events` `events-summary`                                                                      |
-| `visitors`                            | `list` `get` `breakdown`                                                                                        |
-| `integrations`                        | `list` `entities`                                                                                               |
-| top-level                             | `workspace` · `billing documents` · `content-schema` · `docs search` · `docs read` · `feedback`                 |
-| session                               | `login` · `logout` · `whoami` · `mcp` · `tools` · `call`                                                        |
+| Group                                 | Commands                                                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `signatures`                          | `list` `create` `create-first` `update` `delete` `duplicate` `test-email` `publish` `install` `preview` `html` `installations` |
+| `signatures variants`                 | `list` `update` `publish` `delete`                                                                                             |
+| `signatures recipients`               | `list` `add` `remove` `set-rules` `add-entities` `remove-entities`                                                             |
+| `teammates`                           | `list` `create` `update` `delete` `sync`                                                                                       |
+| `emails`                              | `list` `create` `update` `delete` `install`                                                                                    |
+| `smart-fields` / `folders` / `assets` | `list` `create` `update` `delete`                                                                                              |
+| `campaigns`                           | `list` `create` `update` `delete` `preview` `schedule` `pause` `resume` `settings` `update-settings`                           |
+| `analytics`                           | `views` `clicks` `events` `events-summary`                                                                                     |
+| `visitors`                            | `list` `get` `breakdown`                                                                                                       |
+| `integrations`                        | `list` `entities`                                                                                                              |
+| top-level                             | `workspace` · `workspaces` · `billing documents` · `content-schema` · `docs search` · `docs read` · `feedback`                 |
+| session                               | `login` · `logout` · `whoami` · `mcp` · `tools` · `call`                                                                       |
 
 ## Headless / SSH
 
